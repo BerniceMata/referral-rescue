@@ -73,7 +73,7 @@ Kill test: can a small, locally fine-tuned model (Qwen2.5-0.5B-Instruct, LoRA r=
 
 Honesty notes:
 - Only the test3 row is unseen for the LM. dev, test, test2 and val use layouts it trained on (new random faxes, same templates); the rules parser was tuned on dev and patched against test and test2, so those rows are not blind for it either.
-- test3 was scored once, for both extractors, after the code and adapter were committed. 30 faxes, 292 field cells: about plus or minus 3 points of noise.
+- test3 was scored once, for both extractors, after the code and adapter were committed. I listed the L10-L12 and test3 filenames and counts during the build but never opened or used their contents. 30 faxes, 292 field cells: about plus or minus 3 points of noise.
 - The LM is not safe alone. It made 3 false fills on the 8 really-absent required fields (the rules parser made 0), and 11 of its 20 wrong cells carried confidence 0.85 or higher. In one fax it invented a whole patient name that is not in the OCR text.
 - The synthetic generator has 2 specialties and 10 diagnoses, so the model partly memorised a closed vocabulary. This says nothing yet about real faxes.
 - Targets were the raw ground truth, including values the OCR garbled, which teaches the model to guess. Next cheapest step: a grounding gate (accept an LM value only if it is in the OCR text or the rules parser agrees) plus one retrain with such targets nulled, rescored on a fresh blind set.
