@@ -1,0 +1,27 @@
+<html><head><style>
+body{font-family:Georgia,"Times New Roman",serif;margin:50px 60px;color:#000;font-size:19px}
+.top{background:#222;color:#fff;padding:12px 18px;font-family:Arial,Helvetica,sans-serif}
+.top .n{font-size:30px;font-weight:bold}
+.top .s{font-size:16px;margin-top:4px}
+h2{font-family:Arial,Helvetica,sans-serif;font-size:21px;margin:26px 0 6px;text-transform:uppercase;letter-spacing:1px}
+table{width:100%;border-collapse:collapse}
+th{background:#ddd;border:1px solid #000;text-align:left;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:15px}
+td{border:1px solid #000;padding:10px 8px;vertical-align:top}
+.ins{border:3px double #000;padding:12px 16px;margin-top:34px}
+.ins table td{border:none;border-bottom:1px solid #777;padding:6px 4px}
+.ins .lab{width:28%;font-style:italic}
+.pr{font-family:Arial,Helvetica,sans-serif;font-weight:bold}
+</style></head><body>
+<div class="top"><div class="n">$patient_last, $patient_first</div>
+<div class="s">Birth date: $dob &nbsp;|&nbsp; Home tel: $phone &nbsp;|&nbsp; Req. $date_sent</div></div>
+<h2>Inpatient / Clinic Consult Request</h2>
+<table>
+<tr><th style="width:22%">Requested by</th><th style="width:22%">Consult for</th><th>Clinical question</th><th style="width:14%">Priority</th></tr>
+<tr><td>$referring_provider<br><small>$referring_practice</small></td><td>$specialty</td><td>$reason<br><small>Code: $icd10</small></td><td class="pr">$urgency_upper</td></tr>
+</table>
+<div class="ins"><h2 style="margin-top:0">Insurance</h2>
+<table>
+<tr><td class="lab">Carrier</td><td>$payer</td></tr>
+<tr><td class="lab">Subscriber #</td><td>$member_id</td></tr>
+</table></div>
+</body></html>

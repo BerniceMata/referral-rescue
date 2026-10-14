@@ -1,0 +1,36 @@
+<html><head><style>
+body{font-family:"Courier New",Consolas,monospace;margin:48px 50px;color:#000;font-size:17px;line-height:1.35}
+.hdr{border-top:4px solid #000;border-bottom:1px solid #000;padding:6px 0;display:flex;justify-content:space-between;font-size:15px}
+.title{font-size:25px;font-weight:bold;letter-spacing:3px;margin:14px 0 4px}
+.grid{display:grid;grid-template-columns:200px 1fr 200px 1fr;border-top:1px solid #000;margin-top:10px}
+.grid div{border-bottom:1px dotted #000;padding:7px 6px}
+.k{font-size:14px;text-transform:uppercase;color:#222}
+.v{font-weight:bold}
+.wide{grid-column:span 3}
+.sec{margin-top:18px;border-bottom:2px solid #000;font-weight:bold;font-size:15px;letter-spacing:2px}
+.small{font-size:13px;margin-top:26px}
+</style></head><body>
+<div class="hdr"><span>ORD#: RF-$id</span><span>EHR REFERRAL ORDER - EXTERNAL</span><span>PRINTED $date_sent</span></div>
+<div class="title">REFERRAL ORDER</div>
+<div>ORIGIN FACILITY: $referring_practice</div>
+<div class="sec">PATIENT</div>
+<div class="grid">
+<div class="k">PT LAST,FIRST</div><div class="v">$last_first</div>
+<div class="k">DATE OF BIRTH</div><div class="v">$dob</div>
+<div class="k">CONTACT TEL</div><div class="v">$phone</div>
+<div class="k">ORDER DATE</div><div class="v">$date_sent</div>
+</div>
+<div class="sec">COVERAGE</div>
+<div class="grid">
+<div class="k">PLAN NAME</div><div class="v">$payer</div>
+<div class="k">POLICY/MBR NO.</div><div class="v">$member_id</div>
+</div>
+<div class="sec">ORDER DETAIL</div>
+<div class="grid">
+<div class="k">ORDERING PROV</div><div class="v">$referring_provider</div>
+<div class="k">SERVICE LINE</div><div class="v">$specialty</div>
+<div class="k">DX CODE / DESC</div><div class="v wide">$icd10 - $reason</div>
+<div class="k">ACUITY</div><div class="v wide">$urgency_upper</div>
+</div>
+<div class="small">** THIS ORDER WAS GENERATED ELECTRONICALLY. RETURN CONSULT REPORT TO ORIGIN FACILITY. **</div>
+</body></html>

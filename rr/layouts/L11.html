@@ -1,0 +1,22 @@
+<html><head><style>
+body{font-family:"Segoe Print","Comic Sans MS","Bradley Hand",cursive;margin:60px 90px;color:#111;font-size:24px;line-height:1.7}
+.fax{font-family:Arial,Helvetica,sans-serif;border:3px solid #000;padding:14px 20px;margin-bottom:34px}
+.fax h1{font-size:44px;letter-spacing:8px;margin:0}
+.fax .r{font-size:19px;display:flex;justify-content:space-between;margin-top:8px}
+.ul{border-bottom:2px solid #000;padding:0 8px;font-weight:bold}
+.com{font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:bold;margin-top:30px}
+.box{border:2px solid #000;min-height:120px;padding:10px 16px;margin-top:6px;font-size:23px}
+.sig{margin-top:44px;font-size:22px}
+</style></head><body>
+<div class="fax"><h1>FAX</h1>
+<div class="r"><span>FROM: $referring_practice</span><span>DATE: $date_sent</span><span>PAGES: 1</span></div>
+<div class="r"><span>TO: Scheduling / New Patients</span><span>RE: new referral</span></div></div>
+<p>Hi, please see Mr./Ms. <span class="ul">$patient_name</span> (DOB <span class="ul">$dob</span>) for
+<span class="ul">$specialty</span> evaluation. Seen here for <span class="ul">$reason</span>.</p>
+<p>Pt's phone is <span class="ul">$phone</span>. Insurance is <span class="ul">$payer</span>,
+ID # <span class="ul">$member_id</span>. Dx code <span class="ul">$icd10</span>.</p>
+<p>Referred by <span class="ul">$referring_provider</span>. Please call us once they are scheduled.</p>
+<div class="com">Comments:</div>
+<div class="box">Pt is a <b>$urgency_upper</b> case. Please schedule as soon as you can and send us your note. Thanks so much!</div>
+<div class="sig">- $referring_practice front desk</div>
+</body></html>
