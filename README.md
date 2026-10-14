@@ -78,3 +78,16 @@ Honesty notes:
 - The synthetic generator has 2 specialties and 10 diagnoses, so the model partly memorised a closed vocabulary. This says nothing yet about real faxes.
 - Targets were the raw ground truth, including values the OCR garbled, which teaches the model to guess. Next cheapest step: a grounding gate (accept an LM value only if it is in the OCR text or the rules parser agrees) plus one retrain with such targets nulled, rescored on a fresh blind set.
 - Not run: Qwen2.5-1.5B (the 0.5B run alone took 74 min; bitsandbytes does work here). 2 epochs instead of 3 for speed.
+
+### Grounding gate (2026-10-14, later)
+Gate: an LM value is kept only if its normalized characters (digits for phone, dob, member_id; case-insensitive alphanumerics otherwise) appear in the normalized OCR text, or the rules parser returns the same value; otherwise the field is null and flagged `ungrounded`. The training targets were also rebuilt with null wherever the ground truth is not in that fax's OCR text, and the LoRA was retrained once (same settings, 2 epochs, 66 min). One deviation: for patient_name and referring_provider a "Last, First" ordering counts as on the page, because the literal rule would have nulled every visible name on layouts L4 and L8 (133 of 133 faxes). Run with `--extractor lm` (gated), `lm-ungated` or `lm-literal`.
+
+| set | n | rules acc | LM ungated acc | LM gated acc | false fills rules / ungated / gated | ungrounded nulls |
+|---|---|---|---|---|---|---|
+| dev | 30 | 0.891 | 0.874 | 0.863 | 0 / 0 / 0 of 15 | 4 |
+| test | 30 | 0.694 | 0.955 | 0.955 | 0 / 0 / 0 of 12 | 0 |
+| test2 | 30 | 0.705 | 0.962 | 0.959 | 0 / 0 / 0 of 8 | 1 |
+| val | 63 | 0.755 | 0.907 | 0.900 | 1 / 0 / 0 of 17 | 5 |
+| test3 POST-FIX (not blind) | 30 | 0.606 | 0.890 | 0.870 | 0 / 0 / 0 of 8 | 10 |
+
+Verdict: the retrain removed the false fills (the original adapter made 14 across these sets, the retrained one 0), and the gate on top removed no further false fills; used alone on the original adapter it took test3 from 3 false fills to 0 but cost 2.8 points. Accuracy cost versus the original adapter on test3: 0.932 to 0.870 (4.2 points from the retrain, 2.0 from the gate), and present fields reported missing rose from 2 to 20 of 292, so more goes to staff review. On dev the gated LM (0.863) is below the rules parser (0.891). test3 has now been seen, so its row is post-fix, not blind; there is no fresh blind set, and the next clean claim needs a fifth layout set (L13-L15) written by a separate agent.
