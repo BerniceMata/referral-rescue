@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 *.ocr.json
 *.page1.png
+.venv-ml/

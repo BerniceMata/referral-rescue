@@ -43,6 +43,8 @@ def same(field, a, b):
 def run(folder, extractor="rules", verbose=False):
     if extractor == "rules":
         from rr.parse import extract
+    elif extractor == "lm":
+        from rr.lm.extract import extract
     else:
         from rr.claude_extract import extract
     folder = Path(folder)
@@ -51,12 +53,15 @@ def run(folder, extractor="rules", verbose=False):
     flag = {"tp": 0, "fp": 0, "false_fill": 0, "absent": 0}
     auto = [0, 0]                              # [correct, accepted] among fields at or above AUTO_ACCEPT confidence
     rows = []
+    parse_failures = 0
     for gtp in sorted(folder.glob("rr*.json")):
         if gtp.name.endswith(".ocr.json") or ".pred" in gtp.name:
             continue
         gt = json.loads(gtp.read_text(encoding="utf-8"))
         pred = extract(gtp.with_suffix(".png"))
-        gtp.with_suffix(".pred.json").write_text(json.dumps(pred, indent=1), encoding="utf-8")
+        parse_failures += bool(pred.get("parse_failure"))
+        # the LM writes <id>.lm.pred.json (same schema) so it never overwrites the rules parser's <id>.pred.json
+        gtp.with_suffix(".lm.pred.json" if extractor == "lm" else ".pred.json").write_text(json.dumps(pred, indent=1), encoding="utf-8")
         wrong = []
         conf = pred.get("confidence", {})
         for f in FIELDS:
@@ -92,6 +97,8 @@ def run(folder, extractor="rules", verbose=False):
         "auto_accept": {"threshold": AUTO_ACCEPT, "share_of_fields": round(auto[1] / max(1, tot_n), 3),
                         "precision": round(auto[0] / max(1, auto[1]), 3)},
     }
+    if extractor == "lm":
+        report["lm_json_parse_failures"] = parse_failures
     return report
 
 
