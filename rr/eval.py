@@ -43,14 +43,18 @@ def same(field, a, b):
 def run(folder, extractor="rules", verbose=False):
     if extractor == "rules":
         from rr.parse import extract
-    elif extractor == "lm":
-        from rr.lm.extract import extract
+    elif extractor in ("lm", "lm-ungated", "lm-literal"):
+        # one cached inference, three views: gated (spec), ungated (raw LM), literal (spec as first written)
+        from rr.lm.extract import extract as _lm
+        variant = {"lm": "gated", "lm-ungated": "ungated", "lm-literal": "literal"}[extractor]
+        extract = lambda image: _lm(image, variant)
     else:
         from rr.claude_extract import extract
     folder = Path(folder)
     per = defaultdict(lambda: [0, 0])          # field -> [correct, present]
     by_layout = defaultdict(lambda: [0, 0])
     flag = {"tp": 0, "fp": 0, "false_fill": 0, "absent": 0}
+    gate = {"removed": 0, "removed_correct": 0, "removed_wrong": 0, "removed_false_fill": 0, "by_field": defaultdict(int)}
     auto = [0, 0]                              # [correct, accepted] among fields at or above AUTO_ACCEPT confidence
     rows = []
     parse_failures = 0
@@ -61,9 +65,17 @@ def run(folder, extractor="rules", verbose=False):
         pred = extract(gtp.with_suffix(".png"))
         parse_failures += bool(pred.get("parse_failure"))
         # the LM writes <id>.lm.pred.json (same schema) so it never overwrites the rules parser's <id>.pred.json
-        gtp.with_suffix(".lm.pred.json" if extractor == "lm" else ".pred.json").write_text(json.dumps(pred, indent=1), encoding="utf-8")
+        gtp.with_suffix(f".{extractor}.pred.json" if extractor.startswith("lm") else ".pred.json").write_text(json.dumps(pred, indent=1), encoding="utf-8")
         wrong = []
         conf = pred.get("confidence", {})
+        for f, why in (pred.get("flags") or {}).items():       # LM values the grounding gate removed
+            gate["removed"] += 1; gate["by_field"][f] += 1
+            if not gt.get(f):
+                gate["removed_false_fill"] += 1
+            elif same(f, pred["ungated"][f], gt[f]):
+                gate["removed_correct"] += 1
+            else:
+                gate["removed_wrong"] += 1
         for f in FIELDS:
             if not gt.get(f):
                 continue
@@ -97,8 +109,9 @@ def run(folder, extractor="rules", verbose=False):
         "auto_accept": {"threshold": AUTO_ACCEPT, "share_of_fields": round(auto[1] / max(1, tot_n), 3),
                         "precision": round(auto[0] / max(1, auto[1]), 3)},
     }
-    if extractor == "lm":
+    if extractor.startswith("lm"):
         report["lm_json_parse_failures"] = parse_failures
+        report["gate"] = {**gate, "by_field": dict(gate["by_field"])}
     return report
 
 
