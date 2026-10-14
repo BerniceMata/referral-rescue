@@ -59,3 +59,22 @@ python -m rr.build_demo        # demo/demo.json + demo/faxes, open demo/index.ht
 
 ## Provider verification (NPI registry)
 `python -m rr.npi "Dr. Firstname Lastname" TX` checks the referring provider against the public CMS NPI registry (no key) and returns the practice phone and fax for the missing-info request. It refuses to guess: a name that matches several providers in the state comes back as ambiguous unless the practice name narrows it to one.
+
+## Small-model extractor (2026-10-14)
+Kill test: can a small, locally fine-tuned model (Qwen2.5-0.5B-Instruct, LoRA r=16, trained on 600 synthetic faxes from layouts L1-L9 on a 4 GB GTX 1650, $0) beat the rules parser on fax layouts it has never seen? Code in `rr/lm/`, run with `python -m rr.eval <folder> --extractor lm`. Full write-up: `data/reviews/small_model_kill_test_2026-10-14.md`.
+
+| set | n | rules field acc | LM field acc | rules false fills | LM false fills | LM JSON parse fails | rules auto-accept share / precision | LM auto-accept share / precision |
+|---|---|---|---|---|---|---|---|---|
+| dev (L1-L3) | 30 | 0.891 | 0.961 | 0 of 15 | 0 of 15 | 0 | 0.775 / 0.986 | 0.979 / 0.982 |
+| test (L4-L6) | 30 | 0.694 | 0.972 | 0 of 12 | 3 of 12 | 0 | 0.382 / 0.673 | 0.990 / 0.982 |
+| test2 (L7-L9) | 30 | 0.705 | 0.976 | 0 of 8 | 2 of 8 | 0 | 0.397 / 0.552 | 0.973 / 1.000 |
+| val (L1-L9, fresh seed) | 63 | 0.755 | 0.959 | 1 of 17 | 6 of 17 | 0 | 0.517 / 0.823 | 0.977 / 0.977 |
+| **test3 BLIND (L10-L12, first contact)** | 30 | 0.606 | **0.932** | 0 of 8 | **3 of 8** | 0 | 0.185 / 0.981 | 0.966 / 0.961 |
+
+Honesty notes:
+- Only the test3 row is unseen for the LM. dev, test, test2 and val use layouts it trained on (new random faxes, same templates); the rules parser was tuned on dev and patched against test and test2, so those rows are not blind for it either.
+- test3 was scored once, for both extractors, after the code and adapter were committed. 30 faxes, 292 field cells: about plus or minus 3 points of noise.
+- The LM is not safe alone. It made 3 false fills on the 8 really-absent required fields (the rules parser made 0), and 11 of its 20 wrong cells carried confidence 0.85 or higher. In one fax it invented a whole patient name that is not in the OCR text.
+- The synthetic generator has 2 specialties and 10 diagnoses, so the model partly memorised a closed vocabulary. This says nothing yet about real faxes.
+- Targets were the raw ground truth, including values the OCR garbled, which teaches the model to guess. Next cheapest step: a grounding gate (accept an LM value only if it is in the OCR text or the rules parser agrees) plus one retrain with such targets nulled, rescored on a fresh blind set.
+- Not run: Qwen2.5-1.5B (the 0.5B run alone took 74 min; bitsandbytes does work here). 2 epochs instead of 3 for speed.
